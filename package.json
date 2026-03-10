@@ -1,14 +1,20 @@
 {
   "name": "starthemall",
-  "version": "1.0.0",
-  "description": "Starring all repositories by authenticated user",
+  "version": "2.0.0",
+  "description": "Star every GitHub repository you are associated with to preserve your contribution graph",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
+    "fetch": "bash fetch-repos.sh > output.txt",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "vipulgupta2048",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
-    "@octokit/rest": "^19.0.7"
+    "@octokit/rest": "^22.0.1",
+    "dotenv": "^17.3.1"
   }
 }

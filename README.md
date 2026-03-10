@@ -1,34 +1,85 @@
-# Star Them All 
+# ⭐ Star Them All
 
-> Looking to preserve your Github commit graph by starring repos. Look no further. 
+> Preserve your GitHub contribution graph by starring every repo you're associated with.
 
-Star them all is brute force bag of scripted soltuion that does exactly what it says. It stars every single repository that your GitHub user is currently associated with. Private, public repositories - everything. 
+**Star Them All** is a lightweight script that stars every single repository your GitHub account is associated with — public and private alike.
 
-## Why do this? - Motiavtion
+---
 
-You can lose years worth of contributions when you leave your company since private contributions go away when you leave an organization. 
+## 🤔 Why?
 
-After reading about https://github.com/isaacs/github/issues/1138, I built this solution to keep the GitHub commit graph pristine when leaving an organization. This is crude solution to star everything you were ever associated with. 
+You can lose years of contributions when you leave a company, because private contributions disappear once you leave an organization.
 
-Follow [GitHub's best practices](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-your-personal-account/best-practices-for-leaving-your-company) on leaving a company when you use the same personal/work GitHub account. 
+After reading about [isaacs/github#1138](https://github.com/isaacs/github/issues/1138), this tool was built to keep the GitHub commit graph intact when leaving an organization. It is a simple, brute‑force solution: star everything you were ever associated with.
 
-### But, why star them all, why not the ones you contributed to
+> **Tip:** Also follow [GitHub's best practices for leaving a company](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-your-personal-account/best-practices-for-leaving-your-company) when you use the same personal/work GitHub account.
 
-That's because GitHub doesn't provide the contribution data for more than a 100 entries. Atleast not in a straightforward way as I figured after reading this [Stackoverflow post](https://stackoverflow.com/questions/20714593/github-api-repositories-contributed-to) and several other solutions. 
+### 💡 Why star *all* repos and not just the ones you contributed to?
 
-This script was created in a pre-vibe coding world. Feel free to contribute improvements!
+GitHub's API doesn't provide contribution data beyond 100 entries in a straightforward way — see this [Stack Overflow discussion](https://stackoverflow.com/questions/20714593/github-api-repositories-contributed-to) for details.
 
-## Okay, how does it work? 
+---
 
-We use Sarav's script to pull all repositories associated with the current user into a text file. Next, use GitHub API to star this list of repositories. 
+## 🛠️ How It Works
 
-## How to run 
+1. **`fetch-repos.sh`** — Uses the GitHub API to fetch every repository associated with your account and writes the list to `output.txt`.
+2. **`index.js`** — Reads `output.txt` and stars each repository via the GitHub API using [Octokit](https://github.com/octokit/rest.js).
 
-You would need Node.js and NPM installed in your machine as well as fill out the `TOKEN` environment variables in the scripts `fetch-repos.sh` and `index.js`. Once done, run the following commands:
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+| Tool | Version |
+|------|---------|
+| [Node.js](https://nodejs.org/) | >= 18 |
+| [npm](https://www.npmjs.com/) | >= 8 |
+| [jq](https://jqlang.github.io/jq/) | any |
+| [curl](https://curl.se/) | any |
+
+You also need a **GitHub Personal Access Token** with the `repo` and `user` scopes.
+[Create one here →](https://github.com/settings/tokens/new?scopes=repo,user)
+
+### Setup
 
 ```bash
+# 1. Clone the repo
+git clone https://github.com/vipulgupta2048/starthemall.git
+cd starthemall
+
+# 2. Install dependencies
 npm ci
-chmod u+x fetch-repos.sh
-./fetch-repos.sh > output.txt
-node index.js
+
+# 3. Create a .env file with your GitHub token
+echo "GITHUB_TOKEN=ghp_your_token_here" > .env
+
+# 4. Fetch all your repos
+npm run fetch        # or: bash fetch-repos.sh > output.txt
+
+# 5. Star them all!
+npm start            # or: node index.js
 ```
+
+---
+
+## 📂 Project Structure
+
+```
+starthemall/
+├── index.js           # Stars repos listed in output.txt
+├── fetch-repos.sh     # Fetches all associated repos from GitHub
+├── package.json
+├── .env               # Your GitHub token (not committed)
+└── README.md
+```
+
+---
+
+## 🤝 Contributing
+
+This project was created in a pre‑vibe‑coding world. Contributions, issues, and feature requests are welcome! Feel free to open a PR.
+
+## 📝 License
+
+[MIT](https://opensource.org/licenses/MIT) © [vipulgupta2048](https://github.com/vipulgupta2048)

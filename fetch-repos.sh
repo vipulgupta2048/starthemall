@@ -1,30 +1,51 @@
 #!/bin/bash
-# Author: Sarav AK
-# Email: hello@gritfy.com
-# Created Date: 19 Aug 2021
+# Fetch all repositories associated with the authenticated GitHub user.
+# Original Author: Sarav AK (hello@gritfy.com)
+# Updated: Uses modern GitHub API auth (Bearer token) and environment variables.
 
-USERNAME="USERNAME"
-TOKEN="TOKEN"
+set -euo pipefail
 
-# No of reposoitories per page - Maximum Limit is 100
-PERPAGE=100
+# ── Configuration ────────────────────────────────────────────────────────────
+# Set GITHUB_TOKEN via environment variable or .env file.
+if [ -f .env ]; then
+  # shellcheck disable=SC1091
+  set -a
+  . ./.env
+  set +a
+fi
 
-# Change the BASEURL to  your Org or User based
-# Org base URL
-# {/* BASEURL="https://api.github.com/orgs/<your_org_name>/repos" */}
+if [ -z "${GITHUB_TOKEN:-}" ]; then
+  echo "Error: GITHUB_TOKEN is not set." >&2
+  echo "Create a .env file with GITHUB_TOKEN=ghp_your_token or export it." >&2
+  exit 1
+fi
 
-# User base URL
+PERPAGE=100 # Maximum allowed by the GitHub API
+
+# Change BASEURL if you want to fetch org repos instead:
+#   BASEURL="https://api.github.com/orgs/<your_org_name>/repos"
 BASEURL="https://api.github.com/user/repos"
 
-# Calculating the Total Pages after enabling Pagination
-TOTALPAGES=`curl -I -i -u $USERNAME:$TOKEN -H "Accept: application/vnd.github.v3+json" -s ${BASEURL}\?per_page\=${PERPAGE} | grep -i link: 2>/dev/null|sed 's/link: //g'|awk -F',' -v  ORS='\n' '{ for (i = 1; i <= NF; i++) print $i }'|grep -i last|awk '{print $1}' | tr -d '\<\>' | tr '\?\&' ' '|awk '{print $3}'| tr -d '=;page'`
+AUTH_HEADER="Authorization: Bearer ${GITHUB_TOKEN}"
+ACCEPT_HEADER="Accept: application/vnd.github+json"
 
-i=1
+# ── Determine total pages via Link header ────────────────────────────────────
+LINK_HEADER=$(curl -sI \
+  -H "$AUTH_HEADER" \
+  -H "$ACCEPT_HEADER" \
+  "${BASEURL}?per_page=${PERPAGE}" | grep -i '^link:' || true)
 
-until [ $i -gt $TOTALPAGES ]
-do
-  result=`curl -s -u $USERNAME:$TOKEN -H 'Accept: application/vnd.github.v3+json' ${BASEURL}?per_page=${PERPAGE}\&page=${i} 2>&1`
-  echo $result > tempfile
-  cat tempfile|jq '.[]| [ .clone_url]| @csv'|tr -d '\\"'
-  ((i=$i+1))
+if [ -z "$LINK_HEADER" ]; then
+  TOTALPAGES=1
+else
+  TOTALPAGES=$(echo "$LINK_HEADER" | sed 's/.*page=\([0-9]*\)>; rel="last".*/\1/')
+fi
+
+# ── Fetch repos page by page ────────────────────────────────────────────────
+for (( i=1; i<=TOTALPAGES; i++ )); do
+  curl -s \
+    -H "$AUTH_HEADER" \
+    -H "$ACCEPT_HEADER" \
+    "${BASEURL}?per_page=${PERPAGE}&page=${i}" \
+  | jq -r '.[] | .html_url'
 done
