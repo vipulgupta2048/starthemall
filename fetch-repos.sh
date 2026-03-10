@@ -9,7 +9,9 @@ set -euo pipefail
 # Set GITHUB_TOKEN via environment variable or .env file.
 if [ -f .env ]; then
   # shellcheck disable=SC1091
-  export "$(grep -v '^#' .env | xargs)"
+  set -a
+  . ./.env
+  set +a
 fi
 
 if [ -z "${GITHUB_TOKEN:-}" ]; then

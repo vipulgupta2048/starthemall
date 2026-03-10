@@ -32,15 +32,18 @@ async function starThemAll() {
     if (!trimmed) continue;
 
     // Extract owner/repo from a GitHub URL (e.g. https://github.com/owner/repo)
-    const parts = trimmed.replace(/\.git$/, "").split("/");
-    const owner = parts[3];
-    const repo = parts[4];
+    const match = trimmed.match(
+      /^https?:\/\/github\.com\/([^/]+)\/([^/.]+)/
+    );
 
-    if (!owner || !repo) {
+    if (!match) {
       console.warn(`⚠  Skipping invalid line: ${trimmed}`);
       skipped++;
       continue;
     }
+
+    const owner = match[1];
+    const repo = match[2];
 
     try {
       await octokit.request("PUT /user/starred/{owner}/{repo}", {
